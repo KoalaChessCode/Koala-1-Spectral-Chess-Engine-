@@ -44,6 +44,7 @@ sudo apt install -y \
     llvm-17 \
     llvm-17-dev \
     clang-17 \
+    clang-tools-17
     lld-17 \
     libomp-17-dev
 ```
