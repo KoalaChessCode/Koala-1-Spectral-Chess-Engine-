@@ -173,6 +173,25 @@ static bool copy_device_to_host(
     ) == 0;
 }
 
+static bool pack_weights(const GATv2GpuContext* ctx,
+                         const float* const W_heads_src[],
+                         const float* const W_heads_tgt[],
+                         float* staging) noexcept
+{
+    if (!ctx || !W_heads_src || !W_heads_tgt || !staging) return false;
+    const std::size_t head_size = static_cast<std::size_t>(ctx->D) * ctx->K;
+    const std::size_t one_side = static_cast<std::size_t>(ctx->H) * head_size;
+    for (int h = 0; h < ctx->H; ++h)
+    {
+        if (!W_heads_src[h] || !W_heads_tgt[h]) return false;
+        std::memcpy(staging + static_cast<std::size_t>(h) * head_size,
+                    W_heads_src[h], head_size * sizeof(float));
+        std::memcpy(staging + one_side + static_cast<std::size_t>(h) * head_size,
+                    W_heads_tgt[h], head_size * sizeof(float));
+    }
+    return true;
+}
+
 // =============================================================
 // SIMT projection kernel
 //
@@ -425,7 +444,7 @@ GATv2GpuContext* gatv2_gpu_create(
         return nullptr;
     }
 
-   // ---- Concatenate W_src and W_tgt into a single buffer ----
+    // ---- Concatenate W_src and W_tgt into a single buffer ----
     std::unique_ptr<float[]> staging;
 
     try
@@ -439,27 +458,11 @@ GATv2GpuContext* gatv2_gpu_create(
         return nullptr;
     }
 
- // W_src: the first HD rows.
-    for (int m = 0; m < H; ++m)
+    if (!pack_weights(ctx, W_heads_src, W_heads_tgt, staging.get()))
     {
-        std::memcpy(
-            staging.get() +
-                static_cast<std::size_t>(m) * head_size,
-            W_heads_src[m],
-            head_size * sizeof(float)
-        );
-    }
-
-  // W_tgt: successive HD rows.
-    for (int m = 0; m < H; ++m)
-    {
-        std::memcpy(
-            staging.get() +
-                weight_single_count +
-                static_cast<std::size_t>(m) * head_size,
-            W_heads_tgt[m],
-            head_size * sizeof(float)
-        );
+        release_context(ctx);
+        delete ctx;
+        return nullptr;
     }
 
     if (!copy_host_to_device(
@@ -475,6 +478,18 @@ GATv2GpuContext* gatv2_gpu_create(
     }
 
     return ctx;
+}
+
+extern "C" int gatv2_gpu_update_weights(
+    GATv2GpuContext* ctx,
+    const float* const W_heads_src[],
+    const float* const W_heads_tgt[]) noexcept
+{
+    if (!ctx || !ctx->d_W_both || ctx->weight_both_count == 0) return 0;
+    std::unique_ptr<float[]> staging(new (std::nothrow) float[ctx->weight_both_count]);
+    if (!staging || !pack_weights(ctx, W_heads_src, W_heads_tgt, staging.get())) return 0;
+    return copy_host_to_device(ctx->d_W_both, staging.get(), ctx->weight_both_count,
+                               ctx->device, ctx->host_device) ? 1 : 0;
 }
 
 // ============================================================

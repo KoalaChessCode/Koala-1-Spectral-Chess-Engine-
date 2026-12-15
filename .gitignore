@@ -1,6 +1,11 @@
 
 build/
 DATA/
+Training/
+ThirdParty/
+weights/Models/
+include/SearchDecoder.hpp
+
 
 
 
@@ -8,6 +13,8 @@ DATA/
 weights/*.bin
 weights/*.bin.inc
 weights/*.sgat
+weights/*.checkpoint
+
 
 
 *.o
