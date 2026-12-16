@@ -148,11 +148,12 @@ Start the engine:
 
 ---
 
-## Development
+## Status & Community Sandbox
 
-The project is developed openly. New features, experiments and architectural changes will be published as development progresses.
+Koala 1 Lite is a functional baseline: it already generates legal chess moves and completes full games without freezing.
 
-Follow the repository to see the engine being built from the ground up.
+The Lite repository is provided as an open sandbox for the community. Its core forward pass and search loop are in place, and anyone is welcome to experiment, modify, and improve the readout, search, or runtime components.
+
 
 ## License
 
@@ -168,8 +169,15 @@ Repository: https://github.com/andersfylling/uci
 
 ## Status
 
-**Near Completion / Experimental**
+**Playable Sandbox / Experimental**
 
-Koala 1 has reached a functional gameplay stage. The engine generates legal chess moves, completes full games and operates without freezing during gameplay.
+Koala 1 Lite has reached a functional gameplay stage: the engine generates legal chess moves, completes full games, and operates without freezing during gameplay.
 
-The project is now approaching completion, while its experimental evaluation and search architecture continues to evolve.
+Unlike the closed commercial runtime, Lite is provided as an open experimental sandbox. The baseline forward pass and search loop run end-to-end, while the readout and experimental components remain lightweight and open for community exploration, modification, and improvement.
+
+
+## Note on Ethical Use
+
+I designed this neural network primarily for chess-related tasks. Its architecture is flexible and could theoretically be adapted for image generation or image-to-image (img2img) transformations, so I ask anyone who uses or builds on this code to do so responsibly.
+
+Please do not modify or use this project to create deepfakes, non-consensual content, sexually explicit (NSFW) material, or any other harmful, deceptive, or illegal material. GPLv3 grants broad legal permissions for modification and distribution, and that freedom is fully respected here. Still, I expect users to respect the original purpose of the project and the ethical boundaries I have set for it, of their own will.
